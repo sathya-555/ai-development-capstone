@@ -1,23 +1,21 @@
-# ai-development-capstone
-My Frontend AI Engineering Capstone Project
 # Frontend AI Engineering Capstone
 
 ## About
-This repository is created as part of my FlyRank Frontend AI Engineering Internship.
+This repository contains my Frontend AI Engineering Capstone project for the FlyRank Frontend AI Engineering Internship. It serves as a workspace for building a responsive web application while learning how to use AI tools effectively in the development process.
 
 ## Objective
-To learn frontend development and use AI tools to improve the development process.
+The objective of this project is to build a functional and accessible frontend using HTML, CSS, and JavaScript. The project will demonstrate responsive design, clear user interactions, organized code, and practical use of AI-assisted development tools.
 
 ## Tech Stack
-- HTML
-- CSS
-- JavaScript
-- Node.js
+- **HTML:** Provides the structure and content of the web application.
+- **CSS:** Defines the layout, visual styling, and responsive behavior across screen sizes.
+- **JavaScript:** Adds interactivity and handles dynamic behavior in the application.
+- **Node.js:** Supports development tools and local project workflows.
 
 ## Development Tools
-- Visual Studio Code
-- Git and GitHub
-- AI Coding Assistant
+- **Visual Studio Code:** Used to write, organize, and debug project files.
+- **Git and GitHub:** Used for version control, collaboration, and project hosting.
+- **GitHub Copilot:** Used as an AI coding assistant to support code generation, explanations, debugging, and documentation.
 
 ## Project Status
-Environment setup completed. More project details will be added in future phases.
+Environment setup is complete. The project structure and application features will be expanded in future phases.
