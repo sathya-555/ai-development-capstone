@@ -1,41 +1,126 @@
 
+const chatMessages = document.getElementById("chatMessages");
 const chatForm = document.getElementById("chatForm");
 const userInput = document.getElementById("userInput");
-const chatMessages = document.getElementById("chatMessages");
+const sendButton = document.getElementById("sendButton");
+const stopButton = document.getElementById("stopButton");
+const jumpButton = document.getElementById("jumpButton");
+let currentController = null;
+let conversationHistory = [];
+let isNearBottom = true;
+
+chatMessages.addEventListener("scroll", () => {
+  const distanceFromBottom =
+    chatMessages.scrollHeight -
+    chatMessages.scrollTop -
+    chatMessages.clientHeight;
+
+  isNearBottom = distanceFromBottom < 80;
+  jumpButton.hidden = isNearBottom;
+});
+
+jumpButton.addEventListener("click", () => {
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+  isNearBottom = true;
+  jumpButton.hidden = true;
+});
+function addMessage(role, text) {
+  const message = document.createElement("div");
+  message.className = `message ${role}`;
+  message.textContent = text;
+  chatMessages.appendChild(message);
+  if (isNearBottom) {
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+  return message;
+}
 
 chatForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
   const message = userInput.value.trim();
-  if (!message) return;
 
-  addMessage(message, "user");
+  if (!message || currentController) return;
+
+  addMessage("user", message);
   userInput.value = "";
 
-  const aiMessage = addMessage("", "ai");
-  aiMessage.textContent = "Thinking...";
+  conversationHistory.push({
+    role: "user",
+    text: message,
+  });
+
+  const assistantMessage = addMessage("ai", "Thinking...");
+
+  currentController = new AbortController();
+
+  userInput.disabled = true;
+  sendButton.disabled = true;
+  stopButton.disabled = false;
 
   try {
-    const response = "Hello! I received your message. This is a simulated AI streaming response for your chat interface.";
+    const response = await fetch("http://localhost:3001/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ history: conversationHistory }),
+      signal: currentController.signal,
+    });
 
-    aiMessage.textContent = "";
-
-    for (const word of response.split(" ")) {
-      aiMessage.textContent += word + " ";
-      await new Promise(resolve => setTimeout(resolve, 80));
+    if (!response.ok) {
+      throw new Error("AI response failed");
     }
+
+    assistantMessage.textContent = "";
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+
+    while (true) {
+      const { value, done } = await reader.read();
+
+      if (done) break;
+
+      assistantMessage.textContent += decoder.decode(value, {
+        stream: true,
+      });
+
+      if (isNearBottom) {
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+    }
+
+    assistantMessage.textContent += decoder.decode();
+
+    conversationHistory.push({
+      role: "model",
+      text: assistantMessage.textContent,
+    });
+
   } catch (error) {
-    aiMessage.textContent = "Something went wrong. Please try again.";
+    if (error.name === "AbortError") {
+      if (assistantMessage.textContent === "Thinking...") {
+        assistantMessage.textContent = "Generation stopped.";
+      } else {
+        assistantMessage.textContent += " (Stopped)";
+      }
+    } else {
+      assistantMessage.textContent = "Sorry, something went wrong.";
+      console.error(error);
+    }
+
+    conversationHistory.pop();
+
+  } finally {
+    currentController = null;
+    userInput.disabled = false;
+    sendButton.disabled = false;
+    stopButton.disabled = true;
+    userInput.focus();
   }
 });
 
-function addMessage(text, sender) {
-  const messageElement = document.createElement("div");
-  messageElement.className = `message ${sender}`;
-  messageElement.textContent = text;
-
-  chatMessages.appendChild(messageElement);
-  chatMessages.scrollTop = chatMessages.scrollHeight;
-
-  return messageElement;
-}
+stopButton.addEventListener("click", () => {
+  if (currentController) {
+    currentController.abort();
+  }
+});

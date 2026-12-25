@@ -14,22 +14,28 @@
       <p>Your intelligent learning companion</p>
     </header>
 
+    <button id="jumpButton" type="button" hidden>
+  Jump to latest ↓
+</button>
     <main id="chatMessages" class="messages">
       <div class="message ai">
         Hello! 👋 How can I help you today?
       </div>
     </main>
 
-    <form id="chatForm">
-      <input
-        type="text"
-        id="userInput"
-        placeholder="Type your message..."
-        autocomplete="off"
-        required
-      />
-      <button type="submit">Send</button>
-    </form>
+    
+<form id="chatForm">
+  <input
+    type="text"
+    id="userInput"
+    placeholder="Type your message..."
+    autocomplete="off"
+    required
+  />
+  <button type="submit" id="sendButton">Send</button>
+  <button type="button" id="stopButton" disabled>Stop</button>
+</form>
+
   </div>
 
   <script src="script.js"></script>
